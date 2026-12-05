@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cine One — Bilheteria</title>
+  <style>
+    :root {
+      --bg: #0c0e13;
+      --card: #151922;
+      --card-2: #1c2230;
+      --text: #f3f5f8;
+      --muted: #9aa3b2;
+      --accent: #e50914;
+      --free: #1f7a4c;
+      --free-hover: #289c61;
+      --selected: #f59e0b;
+      --occupied: #4b5563;
+      --border: #272e3f;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px;
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand h1 { font-size: 1.6rem; letter-spacing: 0.5px; }
+    .brand span { color: var(--accent); }
+    .brand p { color: var(--muted); font-size: 0.9rem; }
+
+    .sessoes-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .sessao-btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 10px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      text-align: left;
+      transition: 0.15s;
+    }
+
+    .sessao-btn:hover { border-color: #485470; }
+    .sessao-btn.active {
+      background: var(--card-2);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+    .sessao-btn strong { display: block; font-size: 0.95rem; }
+    .sessao-btn small { color: var(--muted); font-size: 0.8rem; }
+
+    .grid-layout {
+      display: grid;
+      grid-template-columns: 1fr 300px;
+      gap: 20px;
+    }
+
+    @media (max-width: 820px) {
+      .grid-layout { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+    }
+
+    .screen {
+      background: linear-gradient(to bottom, rgba(255,255,255,0.22), rgba(255,255,255,0.02));
+      height: 10px;
+      border-radius: 50%;
+      margin: 0 auto 10px;
+      width: 75%;
+      box-shadow: 0 6px 20px rgba(255,255,255,0.12);
+    }
+
+    .screen-label {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.75rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+
+    .seats-wrapper {
+      overflow-x: auto;
+      padding-bottom: 8px;
+    }
+
+    .seats-grid {
+      display: grid;
+      grid-template-columns: repeat(11, 42px);
+      gap: 6px;
+      justify-content: center;
+      min-width: max-content;
+      margin: 0 auto;
+    }
+
+    .seat {
+      width: 42px;
+      height: 36px;
+      border-radius: 7px;
+      border: none;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #fff;
+      cursor: pointer;
+      transition: transform 0.1s, background 0.15s;
+    }
+
+    .seat.free { background: var(--free); }
+    .seat.free:hover { background: var(--free-hover); transform: scale(1.05); }
+    .seat.selected { background: var(--selected); color: #111; }
+    .seat.occupied { background: var(--occupied); cursor: not-allowed; opacity: 0.85; }
+
+    .legend {
+      display: flex;
+      justify-content: center;
+      gap: 18px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .legend span { display: flex; align-items: center; gap: 6px; }
+    .dot { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+
+    .side-panel h2 { font-size: 1.1rem; margin-bottom: 14px; }
+
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 6px; }
+    .field select, .field input {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+    }
+
+    .btn {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      margin-bottom: 8px;
+      transition: 0.15s;
+    }
+
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { filter: brightness(1.1); }
+
+    .btn-secondary { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-secondary:hover { background: #252d3f; }
+
+    .resumo {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      font-size: 0.88rem;
+      display: grid;
+      gap: 8px;
+    }
+
+    .resumo-row { display: flex; justify-content: space-between; color: var(--muted); }
+    .resumo-row strong { color: var(--text); }
+
+    .msg {
+      margin-top: 10px;
+      font-size: 0.82rem;
+      min-height: 18px;
+      color: #93c5fd;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>Cine <span>One</span></h1>
+        <p id="sessaoInfo">Selecione uma sessão</p>
+      </div>
+      <div class="sessoes-bar" id="sessoesBar"></div>
+    </header>
+
+    <div class="grid-layout">
+      <div class="panel">
+        <div class="screen"></div>
+        <div class="screen-label">Tela do Cinema</div>
+        <div class="seats-wrapper">
+          <div class="seats-grid" id="seatsGrid"></div>
+        </div>
+        <div class="legend">
+          <span><i class="dot" style="background: var(--free)"></i> Livre</span>
+          <span><i class="dot" style="background: var(--selected)"></i> Selecionado</span>
+          <span><i class="dot" style="background: var(--occupied)"></i> Ocupado</span>
+        </div>
+      </div>
+
+      <div class="panel side-panel">
+        <h2>Operação de Bilheteria</h2>
+
+        <div class="field">
+          <label for="tipoIngresso">Tipo de ingresso</label>
+          <select id="tipoIngresso">
+            <option value="1">Inteira (100%)</option>
+            <option value="0.5">Meia-entrada (50%)</option>
+          </select>
+        </div>
+
+        <button class="btn btn-primary" id="btnReservar">Confirmar Reserva</button>
+        <button class="btn btn-secondary" id="btnCancelar">Cancelar Assento Ocupado</button>
+
+        <div class="field" style="margin-top: 12px;">
+          <label for="coordManual">Ou informe código (ex.: L2C4)</label>
+          <input type="text" id="coordManual" placeholder="Ex.: L0C0" />
+        </div>
+
+        <div class="resumo">
+          <div class="resumo-row"><span>Assento selecionado:</span><strong id="selLabel">Nenhum</strong></div>
+          <div class="resumo-row"><span>Assentos livres:</span><strong id="livresCount">0</strong></div>
+          <div class="resumo-row"><span>Assentos ocupados:</span><strong id="ocupadosCount">0</strong></div>
+          <div class="resumo-row"><span>Total arrecadado:</span><strong id="totalArrecadado">R$ 0,00</strong></div>
+        </div>
+
+        <div class="msg" id="msgBox"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const sessoes = [
+      { id: 1, filme: "The Batman", horario: "19:30", sala: "Sala 01", preco: 32.00, linhas: 11, colunas: 11, ocupados: {} },
+      { id: 2, filme: "Dune 2", horario: "21:15", sala: "Sala 02", preco: 28.00, linhas: 11, colunas: 11, ocupados: {} }
+    ];
+
+    let sessaoAtual = sessoes[0];
+    let assentoSelecionado = null;
+
+    const sessoesBar = document.getElementById("sessoesBar");
+    const seatsGrid = document.getElementById("seatsGrid");
+    const sessaoInfo = document.getElementById("sessaoInfo");
+    const selLabel = document.getElementById("selLabel");
+    const livresCount = document.getElementById("livresCount");
+    const ocupadosCount = document.getElementById("ocupadosCount");
+    const totalArrecadado = document.getElementById("totalArrecadado");
+    const msgBox = document.getElementById("msgBox");
+    const tipoIngresso = document.getElementById("tipoIngresso");
+    const coordManual = document.getElementById("coordManual");
+
+    function keyAssento(l, c) {
+      return `${l}-${c}`;
+    }
+
+    function codigoAssento(l, c) {
+      return `L${l}C${c}`;
+    }
+
+    function parseCodigo(texto) {
+      const match = texto.trim().toUpperCase().match(/^L(\d+)C(\d+)$/);
+      if (!match) return null;
+      const l = Number(match[1]);
+      const c = Number(match[2]);
+      if (l < 0 || l >= sessaoAtual.linhas || c < 0 || c >= sessaoAtual.colunas) return null;
+      return { l, c };
+    }
+
+    function renderSessoes() {
+      sessoesBar.innerHTML = "";
+      sessoes.forEach(s => {
+        const btn = document.createElement("button");
+        btn.className = "sessao-btn" + (s.id === sessaoAtual.id ? " active" : "");
+        btn.innerHTML = `<strong>${s.filme}</strong><small>${s.horario} • ${s.sala} • R$ ${s.preco.toFixed(2)}</small>`;
+        btn.onclick = () => {
+          sessaoAtual = s;
+          assentoSelecionado = null;
+          msgBox.textContent = "";
+          renderAll();
+        };
+        sessoesBar.appendChild(btn);
+      });
+    }
+
+    function renderMapa() {
+      sessaoInfo.textContent = `${sessaoAtual.filme} — ${sessaoAtual.horario} (${sessaoAtual.sala}) — Ingresso base: R$ ${sessaoAtual.preco.toFixed(2)}`;
+      seatsGrid.style.gridTemplateColumns = `repeat(${sessaoAtual.colunas}, 42px)`;
+      seatsGrid.innerHTML = "";
+
+      for (let l = 0; l < sessaoAtual.linhas; l++) {
+        for (let c = 0; c < sessaoAtual.colunas; c++) {
+          const k = keyAssento(l, c);
+          const isOccupied = Boolean(sessaoAtual.ocupados[k]);
+          const isSelected = assentoSelecionado && assentoSelecionado.l === l && assentoSelecionado.c === c;
+
+          const btn = document.createElement("button");
+          btn.className = "seat " + (isOccupied ? "occupied" : isSelected ? "selected" : "free");
+          btn.textContent = codigoAssento(l, c);
+          btn.title = isOccupied ? `${codigoAssento(l, c)} — Ocupado` : `${codigoAssento(l, c)} — Livre`;
+
+          btn.onclick = () => {
+            assentoSelecionado = { l, c };
+            coordManual.value = codigoAssento(l, c);
+            msgBox.textContent = "";
+            renderMapa();
+            renderResumo();
+          };
+
+          seatsGrid.appendChild(btn);
+        }
+      }
+    }
+
+    function renderResumo() {
+      const total = sessaoAtual.linhas * sessaoAtual.colunas;
+      const entradas = Object.values(sessaoAtual.ocupados);
+      const ocupados = entradas.length;
+      const livres = total - ocupados;
+      const soma = entradas.reduce((acc, val) => acc + val, 0);
+
+      selLabel.textContent = assentoSelecionado ? codigoAssento(assentoSelecionado.l, assentoSelecionado.c) : "Nenhum";
+      livresCount.textContent = livres;
+      ocupadosCount.textContent = ocupados;
+      totalArrecadado.textContent = `R$ ${soma.toFixed(2)}`;
+    }
+
+    function obterAlvo() {
+      if (coordManual.value.trim()) {
+        const parsed = parseCodigo(coordManual.value);
+        if (!parsed) {
+          msgBox.textContent = "Código inválido. Use o formato L0C0 até L10C10.";
+          return null;
+        }
+        return parsed;
+      }
+      if (!assentoSelecionado) {
+        msgBox.textContent = "Clique em um assento no mapa ou digite o código.";
+        return null;
+      }
+      return assentoSelecionado;
+    }
+
+    document.getElementById("btnReservar").onclick = () => {
+      const alvo = obterAlvo();
+      if (!alvo) return;
+
+      const k = keyAssento(alvo.l, alvo.c);
+      if (sessaoAtual.ocupados[k]) {
+        msgBox.textContent = `O assento ${codigoAssento(alvo.l, alvo.c)} já está ocupado.`;
+        return;
+      }
+
+      const fator = Number(tipoIngresso.value);
+      const valorFinal = sessaoAtual.preco * fator;
+      sessaoAtual.ocupados[k] = valorFinal;
+      assentoSelecionado = alvo;
+      msgBox.textContent = `Assento ${codigoAssento(alvo.l, alvo.c)} reservado por R$ ${valorFinal.toFixed(2)}.`;
+      renderAll();
+    };
+
+    document.getElementById("btnCancelar").onclick = () => {
+      const alvo = obterAlvo();
+      if (!alvo) return;
+
+      const k = keyAssento(alvo.l, alvo.c);
+      if (!sessaoAtual.ocupados[k]) {
+        msgBox.textContent = `O assento ${codigoAssento(alvo.l, alvo.c)} já está livre.`;
+        return;
+      }
+
+      delete sessaoAtual.ocupados[k];
+      msgBox.textContent = `Reserva do assento ${codigoAssento(alvo.l, alvo.c)} cancelada.`;
+      renderAll();
+    };
+
+    function renderAll() {
+      renderSessoes();
+      renderMapa();
+      renderResumo();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
